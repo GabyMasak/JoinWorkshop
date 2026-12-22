@@ -1,0 +1,7 @@
+// Four editable example datasets. Left and right tables share a join key.
+export const datasets = [
+ {name:'Employees & Departments',left:{name:'employees',alias:'a',columns:['id','name','dept_id'],rows:[[1,'Alex',10],[2,'Blair',20],[3,'Casey',30]]},right:{name:'departments',alias:'b',columns:['dept_id','department'],rows:[[10,'Sales'],[20,'Engineering'],[40,'Marketing']]},keyLeft:'dept_id',keyRight:'dept_id',selectLeft:'name',selectRight:'department'},
+ {name:'Students & Courses',left:{name:'students',alias:'a',columns:['id','name','course_id'],rows:[[1,'Ari',101],[2,'Jo',102],[3,'Lee',101]]},right:{name:'courses',alias:'b',columns:['course_id','course'],rows:[[101,'Art'],[103,'Physics']]},keyLeft:'course_id',keyRight:'course_id',selectLeft:'name',selectRight:'course'},
+ {name:'Customers & Orders',left:{name:'customers',alias:'a',columns:['customer_id','name'],rows:[[1,'Mia'],[2,'Noah'],[3,'Zoe']]},right:{name:'orders',alias:'b',columns:['order_id','customer_id','item'],rows:[[501,1,'Book'],[502,1,'Pen'],[503,4,'Bag']]},keyLeft:'customer_id',keyRight:'customer_id',selectLeft:'name',selectRight:'item'},
+ {name:'Products & Categories',left:{name:'products',alias:'a',columns:['product_id','product','category_id'],rows:[[1,'Lamp',5],[2,'Chair',6],[3,'Desk',7]]},right:{name:'categories',alias:'b',columns:['category_id','category'],rows:[[5,'Lighting'],[6,'Furniture'],[8,'Outdoor']]},keyLeft:'category_id',keyRight:'category_id',selectLeft:'product',selectRight:'category'}
+];

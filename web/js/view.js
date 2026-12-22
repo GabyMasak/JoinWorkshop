@@ -1,0 +1,9 @@
+export const esc = x => String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+export function sql(lines,highlight=-1){return `<div class="sqlbox"><pre><code>${lines.map((line,i)=>`<span class="sqlrow ${i===highlight?'sqlfocus':''}">${esc(line).replace(/\b(employees|departments|students|courses|customers|orders|products|categories|a|b)\b/g,(s)=>`<span class="${['a','employees','students','customers','products'].includes(s)?'orange':'purple'}">${s}</span>`)}</span>`).join('')}</code></pre></div>`;}
+export function table(t,side,{interactive=false,mode='',selected=new Set(),excluded=new Set()}={}){
+ const cols=t.columns.map((c,i)=>`<th class="${interactive&&mode==='columns'?'clickable glimmer':''} ${selected.has(side+':'+i)?'chosen':''} ${excluded.has(side+':'+i)?'faded':''}" ${interactive&&mode==='columns'?`data-column="${side}:${i}" tabindex="0" role="button"`:''}>${esc(c)}</th>`).join('');
+ const rows=t.rows.map((r,ri)=>`<tr>${r.map((v,ci)=>`<td class="${interactive&&mode==='cells'?'clickable glimmer':''} ${selected.has(side+':'+ri+':'+ci)?'chosen':''} ${excluded.has(side+':'+ci)?'faded':''}" ${interactive&&mode==='cells'?`data-cell="${side}:${ri}:${ci}" tabindex="0" role="button"`:''}>${esc(v??'NULL')}</td>`).join('')}</tr>`).join('');
+ return `<div class="tablebox ${side==='L'?'employee':'department'}"><h3>${esc(t.name)} <small>${esc(t.alias)}</small></h3><div class="scroll"><table><thead><tr>${cols}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+}
+export function result(columns,rows){return `<div class="scroll"><table><thead><tr>${columns.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(row=>`<tr>${row.map((c,i)=>`<td class="${i===0?'orange':'purple'}">${esc(c??'NULL')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;}
+export function feedback(text,ok){return text?`<p class="feedback ${ok?'good':'bad'}" role="status">${esc(text)}</p>`:'';}
