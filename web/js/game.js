@@ -33,11 +33,52 @@ function render(){ $('#sourceTables').innerHTML=table(d.left,'L')+table(d.right,
 function handleCell(code){if(s.phase!==2)return;const [side,ri,ci]=code.split(':');if(Number(ci)!==index(side))return;const val=(side==='L'?d.left:d.right).rows[Number(ri)][Number(ci)];const other=(side==='L'?d.right:d.left).rows.some(row=>compare(String(val),String(row[index(side==='L'?'R':'L')]),'='));if(!other){s.message=`Oops! There are no values equal to ${val} in ${(side==='L'?d.right:d.left).name}.${key(side==='L'?'R':'L')}.`;s.wrong=true;renderGroups();$('#groups').querySelector('.'+(side==='L'?'left':'right')).classList.add('shake');return;}if(!s.pending){s.pending={side,ri:Number(ri)};s.message=`Selected ${val}. Now choose the matching value from the other table.`;s.wrong=false;renderGroups();return;}if(s.pending.side===side){s.pending={side,ri:Number(ri)};s.message='Now select a value from the other table.';renderGroups();return;}const li=side==='L'?Number(ri):s.pending.ri, rj=side==='R'?Number(ri):s.pending.ri;if(matches(li,rj)){s.paired.add(`${li}:${rj}`);s.message='Correct! Matching rows are paired.';s.wrong=false;s.pending=null;renderGroups();const target=$('#groups .matched');target.classList.add('floatin');setTimeout(()=>target.classList.remove('floatin'),2400);if(allMatched()){s.phase=3;renderJoin();}}else{s.pending=null;s.message='These values do not satisfy the ON condition. Try again.';s.wrong=true;renderGroups();}}
 function bind(){document.addEventListener('click',e=>{const b=e.target.closest('button,[data-column],[data-cell]');if(!b)return;if(b.dataset.equi){s.equi=b.dataset.equi;if(s.equi==='Equijoin')s.phase=Math.max(s.phase,1);renderOn();}else if(b.dataset.column){if(s.phase!==1)return;const k=b.dataset.column;s.columns.has(k)?s.columns.delete(k):s.columns.add(k);renderOn();}else if(b.dataset.check==='columns'){const correct=new Set([`L:${index('L')}`,`R:${index('R')}`]);const ok=s.columns.size===2&&[...correct].every(x=>s.columns.has(x));s.columnMessage=ok?'Correct! Those columns appear in the ON clause.':'Not quite. Select the two columns named after ON.';if(ok)s.phase=2;renderOn();}else if(b.dataset.cell){handleCell(b.dataset.cell);}else if(b.dataset.join){s.choice=b.dataset.join;renderJoin();renderSelect();}else if(b.dataset.next==='select'){s.phase=4;renderSelect();$('#selectPanel').scrollIntoView({behavior:'smooth'});}else if(b.dataset.select){const k=b.dataset.select;s.select.has(k)?s.select.delete(k):s.select.add(k);renderSelect();}});document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-column],[data-cell]')){e.preventDefault();e.target.click();}});$('#dataset').addEventListener('change', e => {
  d = datasets[Number(e.target.value)];
-
  // Reset the main activities for the new dataset.
  reset();
-
  // Update reference SQL and output tables.
  updateReferences(d);
 });}
-async function start(){await init();$('#dataset').innerHTML=datasets.map((v,i)=>`<option value="${i}">${esc(v.name)}</option>`).join('');initReferences(d);bind();reset();}start().catch(e=>{document.querySelector('main').insertAdjacentHTML('afterbegin',`<p class="bad">Unable to start WASM: ${esc(e.message)}. Run wasm-pack build first.</p>`);console.error(e);});
+
+async function start() {
+ try {
+  // 1. Initialize Rust/WebAssembly.
+  await init();
+
+  // 2. Set the default dataset FIRST.
+  d = datasets[0];
+
+  // 3. Populate the dataset dropdown.
+  const datasetSelect = $('#dataset');
+
+  datasetSelect.innerHTML = datasets.map((dataset, index) => `
+      <option value="${index}">
+        ${esc(dataset.name)}
+      </option>
+    `).join('');
+
+  // 4. Explicitly select Employees & Departments.
+  datasetSelect.value = '0';
+
+  // 5. Initialize the sidebar using the default dataset.
+  initReferences(d);
+
+  // 6. Attach event listeners.
+  bind();
+
+  // 7. Display the workspace and activities.
+  reset();
+
+ } catch (error) {
+  console.error('Join Workshop initialization failed:', error);
+
+  document.querySelector('main').insertAdjacentHTML(
+      'afterbegin',
+      `
+        <p class="bad">
+          Unable to initialize Join Workshop:
+          ${esc(error.message)}
+        </p>
+      `
+  );
+ }
+}
