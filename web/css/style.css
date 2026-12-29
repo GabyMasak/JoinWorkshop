@@ -1,1 +1,104 @@
 :root{font:15px/1.5 system-ui,Arial,sans-serif;background:#0d1b34;color:#f2f5ff}*{box-sizing:border-box}body{margin:0}header{padding:16px 24px;background:#142a49;border-bottom:2px solid #cda356;display:flex;justify-content:space-between;color:#f7cb74}h1{color:#ffd17a;font-size:2rem}h2{color:#f4ce84;font-size:1.25rem}h3{margin:12px 0 8px;font-size:1rem;color:#ffd17a}.shell{display:grid;grid-template-columns:minmax(270px,340px) minmax(0,1fr);gap:18px;max-width:1650px;margin:auto;padding:18px}aside{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;background:#152b47;border:1px solid #657a99;border-radius:14px;padding:15px}main{min-width:0}.panel{background:#172a4b;border:1px solid #607894;border-radius:14px;padding:20px;margin:18px 0}.rowhead{display:flex;justify-content:space-between;gap:10px;align-items:center}.twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tablebox,.group{background:#10233b;border:1px solid #637c9a;border-radius:10px;padding:12px;min-width:0}.employee{border-color:#e49b50}.department{border-color:#a88aef}.orange,.employee h3{color:#ffa94f}.purple,.department h3{color:#c7a2ff}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin:7px 0}th,td{border:1px solid #57718e;padding:8px 10px;text-align:left;white-space:nowrap}th{background:#254363}button,select{font:inherit;border:1px solid #8ca4c2;border-radius:8px;background:#28466b;color:#fff;padding:8px 12px;cursor:pointer;margin:3px}button:hover{background:#3c5d81}button[aria-pressed=true],.chosen{background:#426783!important;outline:1px solid #b9d8e8}.sqlbox{background:#081a2c;border:1px solid #597b94;border-radius:8px;padding:10px;margin:10px 0;overflow-x:auto}.sqlbox pre{margin:0;font:12px/1.55 Consolas,monospace;white-space:pre}.sqlrow{display:block;white-space:pre}.sqlfocus{background:#1e5e42;color:#aaffcf;border-radius:4px}.feedback{font-weight:700}.good{color:#83f2b5}.bad{color:#ff9292}.clickable{cursor:pointer}.glimmer{animation:glimmer 1.2s infinite alternate}.muted{opacity:.5}.faded{opacity:.24;transition:opacity .5s}.groupchecks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0}.checkgroup{border:1px solid #607894;border-radius:8px;padding:12px}.checkgroup span{font-size:1.5rem}.matched{margin-top:15px}.locked{display:none}details{border:1px solid #607894;border-radius:9px;margin:10px 0;background:#0e223c}summary{cursor:pointer;padding:12px;font-weight:700;color:#f5d18e}.refbody{padding:10px 12px;border-top:1px solid #607894}.refbody p{line-height:1.55}.refbody .sqlbox{margin:8px 0}.columnchips{display:flex;flex-wrap:wrap}.floatin{animation:floatin 2.4s ease-out}.shake{animation:shake .4s}@keyframes glimmer{to{box-shadow:inset 0 0 12px #f6d778}}@keyframes floatin{from{transform:translateY(-70px);opacity:.3}to{transform:translateY(0);opacity:1}}@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@media(max-width:950px){.shell{grid-template-columns:1fr}aside{position:static;max-height:none}.twocol,.groupchecks{grid-template-columns:1fr}}@media(prefers-reduced-motion:reduce){.glimmer,.floatin,.shake{animation:none}}
+
+/* ============================================
+   REFERENCE LIBRARY: OUTPUT TABLES
+   ============================================ */
+
+#references .reference-output {
+    margin-top: 14px;
+    margin-bottom: 16px;
+}
+
+#references .reference-output h4 {
+    color: #ffd17a;
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+/* ============================================
+   REFERENCE LIBRARY: EXAMPLE PANELS
+   ============================================ */
+
+#references .reference-examples {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#references .reference-example {
+    background: #10233b;
+    border: 1px solid #637c9a;
+    border-radius: 9px;
+    padding: 12px;
+}
+
+#references .reference-example h4 {
+    color: #ffd17a;
+    font-size: 13px;
+    margin: 0 0 8px;
+}
+
+#references .reference-example table {
+    margin-top: 10px;
+}
+
+/* ============================================
+   REFERENCE LIBRARY: JOIN BUTTONS
+   ============================================ */
+
+#references .reference-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 12px 0;
+}
+
+#references .reference-buttons button {
+    font-size: 13px;
+    padding: 7px 10px;
+    margin: 0;
+}
+
+#references .reference-buttons button[aria-pressed="true"] {
+    background: #426783;
+    border-color: #b9d8e8;
+    box-shadow: inset 0 0 0 1px #b9d8e8;
+}
+
+/* ============================================
+   FULL OUTER JOIN WARNING
+   ============================================ */
+
+#references .reference-warning {
+    margin-top: 14px;
+    padding: 12px;
+
+    background: #45371e;
+    border-left: 4px solid #ffd17a;
+    border-radius: 8px;
+
+    color: #ffe3a6;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* ============================================
+   REFERENCE TABLE COLORS
+   ============================================ */
+
+#references .reference-output table th {
+    background: #254363;
+    color: #ffffff;
+}
+
+#references .reference-output table td {
+    background: #10233b;
+}
+
+#references .reference-output table td.orange {
+    color: #ffa94f;
+}
+
+#references .reference-output table td.purple {
+    color: #c7a2ff;
+}
