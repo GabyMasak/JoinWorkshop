@@ -68,16 +68,24 @@ function pairs() {
 
 function reset() {
  s = {
-  phase: 0,
-  equi: null,
+  phase: 1,
+
+  // ON clause column selection
   columns: new Set(),
   columnMessage: '',
+  columnsCorrect: false,
+
+  // ON clause row pairing
   pending: null,
   paired: new Set(),
-  choice: 'INNER',
-  select: new Set(),
   message: '',
-  wrong: false
+  wrong: false,
+
+  // JOIN clause
+  choice: 'INNER',
+
+  // SELECT clause
+  select: new Set()
  };
 
  render();
@@ -111,7 +119,8 @@ function groupRows() {
  const usedRight = new Set();
 
  // A row leaves its unmatched group once all
- // its valid matching pairs have been completed.
+ // its matching pairs have been completed.
+
  d.left.rows.forEach((row, leftIndex) => {
   const relatedPairs = allPairs.filter(
       pair => pair[0] === leftIndex
@@ -155,8 +164,22 @@ function groupRows() {
  };
 }
 
-function groupTable(side, rows, interactive) {
+// ============================================
+// SHARED INTERACTIVE TABLES
+// ============================================
+
+function groupTable(side, rows) {
  const source = side === 'L' ? d.left : d.right;
+
+ // Step 1: Click column headers.
+ // Step 2: Click matching cells.
+ // After completion: Tables become read-only.
+
+ const interactive = s.phase === 1 || s.phase === 2;
+
+ const mode = s.phase === 1
+     ? 'columns'
+     : 'cells';
 
  return table(
      {
@@ -166,8 +189,10 @@ function groupTable(side, rows, interactive) {
      side,
      {
       interactive,
-      mode: 'cells',
-      selected: new Set()
+      mode,
+      selected: s.phase === 1
+          ? s.columns
+          : new Set()
      }
  );
 }
@@ -187,7 +212,6 @@ function groupCard(title, body, className) {
 
 function renderGroups() {
  const groups = groupRows();
- const interactive = s.phase === 2;
 
  const matchedOutput = groups.matched.length
      ? result(
@@ -202,29 +226,61 @@ function renderGroups() {
      )
      : '<p>Matched pairs will appear here.</p>';
 
- $('#groups').innerHTML = `
-    <h3>Row Pairing</h3>
+ // Instructions change, but the tables stay
+ // in the same position throughout the activity.
 
-    <p>
-      Choose matching values from the join-condition columns
-      in the two unmatched groups.
-    </p>
+ const instructions = s.phase === 1
+     ? `
+      <h3>Step 1: Identify the ON Columns</h3>
+
+      <p>
+        Click the column headers referenced
+        in the ON clause above.
+      </p>
+    `
+     : `
+      <h3>Step 2: Match the ON Values</h3>
+
+      <p>
+        Click matching values in the two columns
+        you identified. Watch the corresponding rows
+        move into Matched Rows.
+      </p>
+    `;
+
+ const checkColumns = s.phase === 1
+     ? `
+      <button
+        type="button"
+        data-check="columns"
+      >
+        Check Columns
+      </button>
+
+      ${feedback(s.columnMessage, s.columnsCorrect)}
+    `
+     : '';
+
+ $('#groups').innerHTML = `
+    ${instructions}
 
     <div class="twocol">
 
       ${groupCard(
      'Unmatched Rows (left)',
-     groupTable('L', groups.left, interactive),
+     groupTable('L', groups.left),
      'left'
  )}
 
       ${groupCard(
      'Unmatched Rows (right)',
-     groupTable('R', groups.right, interactive),
+     groupTable('R', groups.right),
      'right'
  )}
 
     </div>
+
+    ${checkColumns}
 
     <div class="matched">
       ${groupCard(
@@ -237,7 +293,9 @@ function renderGroups() {
     ${feedback(s.message, !s.wrong)}
   `;
 
- // Convert visible row positions back to original dataset indices.
+ // Convert visible row positions to original
+ // dataset indices for the cell-matching activity.
+
  $('#groups').querySelectorAll('[data-cell]').forEach(element => {
   const [side, position, column] =
       element.dataset.cell.split(':');
@@ -253,6 +311,8 @@ function renderGroups() {
   element.dataset.cell =
       `${side}:${record.index}:${column}`;
 
+  // Only the ON-condition columns should glimmer.
+
   if (Number(column) !== index(side)) {
    element.classList.remove('glimmer');
    element.classList.add('muted');
@@ -261,87 +321,24 @@ function renderGroups() {
 }
 
 // ============================================
-// ACTIVITY 1: ON CLAUSE
+// ACTIVITY 1: READING THE ON CLAUSE
 // ============================================
 
 function renderOn() {
+ // Highlight the fourth SQL line.
  $('#onSql').innerHTML = sql(query('INNER'), 3);
 
- $('#equiActivity').innerHTML = `
-    <h3>Step 1: Equijoin or non-equijoin?</h3>
+ // The equijoin question has been removed.
+ $('#equiActivity').innerHTML = '';
 
-    <p>
-      Which kind of condition uses the operator
-      shown in the ON clause?
-    </p>
+ // Instructions and interactive tables now
+ // live together in the shared groups panel.
+ $('#columnActivity').innerHTML = '';
+ $('#cellActivity').innerHTML = '';
 
-    ${['Equijoin', 'Non-equijoin'].map(option => `
-      <button
-        type="button"
-        data-equi="${option}"
-        aria-pressed="${s.equi === option}"
-      >
-        ${option}
-      </button>
-    `).join('')}
+ $('#groups').hidden = false;
 
-    ${feedback(
-     s.equi
-         ? s.equi === 'Equijoin'
-             ? 'Correct! The = operator makes this an equijoin.'
-             : 'Not quite. Look at the = operator.'
-         : '',
-     s.equi === 'Equijoin'
- )}
-  `;
-
- $('#columnActivity').innerHTML = s.phase >= 1
-     ? `
-      <h3>Step 2: Identify the ON columns</h3>
-
-      <p>
-        Click the two column headers referenced
-        by the ON clause.
-      </p>
-
-      <div class="twocol">
-        ${table(d.left, 'L', {
-      interactive: true,
-      mode: 'columns',
-      selected: s.columns
-     })}
-
-        ${table(d.right, 'R', {
-      interactive: true,
-      mode: 'columns',
-      selected: s.columns
-     })}
-      </div>
-
-      <button type="button" data-check="columns">
-        Check Columns
-      </button>
-
-      ${feedback(s.columnMessage, s.phase >= 2)}
-    `
-     : '';
-
- $('#cellActivity').innerHTML = s.phase >= 2
-     ? `
-      <h3>Step 3: Match the ON values</h3>
-
-      <p>
-        Select an ON-column cell on each side.
-        Matching rows will move into Matched Rows.
-      </p>
-    `
-     : '';
-
- $('#groups').hidden = s.phase < 2;
-
- if (s.phase >= 2) {
-  renderGroups();
- }
+ renderGroups();
 }
 
 function allMatched() {
@@ -409,7 +406,7 @@ function selectedOutput(kind) {
 }
 
 // ============================================
-// ACTIVITY 2: JOIN CLAUSE
+// ACTIVITY 2: READING THE JOIN CLAUSE
 // ============================================
 
 function renderJoin() {
@@ -419,6 +416,7 @@ function renderJoin() {
 
  if (!unlocked) return;
 
+ // Highlight the third SQL line.
  $('#joinSql').innerHTML = sql(query(), 2);
 
  $('#joinChoices').innerHTML =
@@ -469,7 +467,7 @@ function renderJoin() {
 }
 
 // ============================================
-// ACTIVITY 3: SELECT CLAUSE
+// ACTIVITY 3: READING THE SELECT CLAUSE
 // ============================================
 
 function renderSelect() {
@@ -479,6 +477,7 @@ function renderSelect() {
 
  if (!unlocked) return;
 
+ // Highlight the first SQL line.
  $('#selectSql').innerHTML = sql(query(), 0);
 
  const options = [
@@ -545,6 +544,7 @@ function renderSelect() {
 function render() {
  if (!d || !s) return;
 
+ // Original reference tables at the top.
  $('#sourceTables').innerHTML =
      table(d.left, 'L') +
      table(d.right, 'R');
@@ -600,6 +600,9 @@ function handleCell(code) {
   return;
  }
 
+ // First selection or switching a selection
+ // within the same table.
+
  if (!s.pending || s.pending.side === side) {
   s.pending = { side, row };
 
@@ -630,6 +633,7 @@ function handleCell(code) {
 
   renderGroups();
 
+  // Preserve the floating row animation.
   const target = $('#groups .matched');
 
   target?.classList.add('floatin');
@@ -644,10 +648,12 @@ function handleCell(code) {
   }
  } else {
   s.pending = null;
+
   s.message =
       'These values do not satisfy the ON condition. Try again.';
 
   s.wrong = true;
+
   renderGroups();
  }
 }
@@ -664,17 +670,11 @@ function bind() {
 
   if (!button || !s) return;
 
-  if (button.dataset.equi) {
-   s.equi = button.dataset.equi;
+  // ----------------------------------------
+  // STEP 1: SELECT ON-COLUMN HEADERS
+  // ----------------------------------------
 
-   if (s.equi === 'Equijoin') {
-    s.phase = Math.max(s.phase, 1);
-   }
-
-   renderOn();
-  }
-
-  else if (button.dataset.column) {
+  if (button.dataset.column) {
    if (s.phase !== 1) return;
 
    const column = button.dataset.column;
@@ -688,7 +688,13 @@ function bind() {
    renderOn();
   }
 
+      // ----------------------------------------
+      // CHECK SELECTED COLUMNS
+  // ----------------------------------------
+
   else if (button.dataset.check === 'columns') {
+   if (s.phase !== 1) return;
+
    const correctColumns = new Set([
     `L:${index('L')}`,
     `R:${index('R')}`
@@ -700,20 +706,31 @@ function bind() {
            s.columns.has(column)
        );
 
+   s.columnsCorrect = correct;
+
    s.columnMessage = correct
        ? 'Correct! Those columns appear in the ON clause.'
        : 'Not quite. Select the two columns named after ON.';
 
    if (correct) {
+    // Switch the same tables to cell-selection mode.
     s.phase = 2;
    }
 
    renderOn();
   }
 
+      // ----------------------------------------
+      // STEP 2: SELECT MATCHING CELLS
+  // ----------------------------------------
+
   else if (button.dataset.cell) {
    handleCell(button.dataset.cell);
   }
+
+      // ----------------------------------------
+      // JOIN TYPE SELECTION
+  // ----------------------------------------
 
   else if (button.dataset.join) {
    s.choice = button.dataset.join;
@@ -721,6 +738,10 @@ function bind() {
    renderJoin();
    renderSelect();
   }
+
+      // ----------------------------------------
+      // ADVANCE TO SELECT CLAUSE
+  // ----------------------------------------
 
   else if (button.dataset.next === 'select') {
    s.phase = 4;
@@ -731,6 +752,10 @@ function bind() {
     behavior: 'smooth'
    });
   }
+
+      // ----------------------------------------
+      // SELECT CLAUSE COLUMN SELECTION
+  // ----------------------------------------
 
   else if (button.dataset.select) {
    const column = button.dataset.select;
@@ -745,6 +770,7 @@ function bind() {
   }
  });
 
+ // Keyboard support for interactive headers/cells.
  document.addEventListener('keydown', event => {
   if (
       (event.key === 'Enter' || event.key === ' ') &&
@@ -754,6 +780,10 @@ function bind() {
    event.target.click();
   }
  });
+
+ // ------------------------------------------
+ // DATASET SWITCHING
+ // ------------------------------------------
 
  $('#dataset').addEventListener('change', event => {
   const selectedIndex = Number(event.target.value);
